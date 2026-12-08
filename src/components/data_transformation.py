@@ -15,6 +15,15 @@ from src.logger import logging
 
 from src.utils import save_object
 
+def clean_columns(df):
+    # "math score" -> "math_score", "race/ethnicity" -> "race_ethnicity"
+    df.columns = (
+        df.columns.str.strip().str.lower()
+        .str.replace('/', '_', regex=False)
+        .str.replace(' ', '_', regex=False)
+    )
+    return df
+
 @dataclass
 class DataTransformationConfig:
     preprocessor_obj_file_path = os.path.join('artifacts','proprocessor.pkl')
@@ -30,13 +39,13 @@ class DataTransformation:
 
         '''
         try:
-            numerical_columns = ['writing score', 'reading score']
+            numerical_columns = ['writing_score', 'reading_score']
             categorical_columns = [
                 'gender',
-                'race/ethnicity',
-                'parental level of education',
+                'race_ethnicity',
+                'parental_level_of_education',
                 'lunch',
-                'test preparation course'
+                'test_preparation_course'
             ]
 
             num_pipeline = Pipeline(
@@ -49,7 +58,7 @@ class DataTransformation:
             cat_pipeline = Pipeline(
                 steps=[
                     ('imputer', SimpleImputer(strategy='most_frequent')),
-                    ('one_hot_encoder', OneHotEncoder()),
+                    ('one_hot_encoder', OneHotEncoder(handle_unknown='ignore')),
                     ('scaler', StandardScaler(with_mean=False))
                 ]
             )
@@ -75,6 +84,9 @@ class DataTransformation:
             train_df = pd.read_csv(train_path)
             test_df = pd.read_csv(test_path)
 
+            train_df = clean_columns(train_df)
+            test_df = clean_columns(test_df)
+
             logging.info('Read train and test data completed')
             logging.info(f'Train DataFrame Head: \n{train_df.head().to_string()}')
             logging.info(f'Test DataFrame Head: \n{test_df.head().to_string()}')
@@ -83,8 +95,8 @@ class DataTransformation:
 
             preprocessing_obj = self.get_data_transformer_object()
 
-            target_column_name = 'math score'
-            numerical_columns = ['writing score', 'reading score']
+            target_column_name = 'math_score'
+            numerical_columns = ['writing_score', 'reading_score']
 
             input_feature_train_df = train_df.drop(columns=[target_column_name])
             target_feature_train_df = train_df[target_column_name]
