@@ -1,111 +1,243 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Exam Performance Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #eef2f7;
+      --card: #ffffff;
+      --ink: #1b2a49;
+      --muted: #5b6785;
+      --line: #c9d3e3;
+      --pen: #d62f3a;
+      --focus: #2a5bd7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: "Instrument Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background-color: var(--paper);
+      /* faint graph-paper grid */
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      background-position: -1px -1px;
+    }
+    .site-header, .site-footer {
+      background: var(--ink);
+      color: #b9c5e0;
+    }
+    .site-header { padding: 1.1rem 1rem; border-bottom: 4px solid var(--pen); }
+    .site-footer { padding: 1.5rem 1rem; font-size: .9rem; line-height: 1.5; }
+    .site-footer .bar { align-items: flex-start; }
+    .site-footer strong { display: block; color: #fff; font-weight: 600; margin-bottom: .15rem; }
+    .site-footer p { margin: 0; max-width: 52ch; }
+    .site-footer .copy { white-space: nowrap; }
+    .bar {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: .5rem 1.5rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1.15rem;
+    }
+    .brand svg { flex: none; }
+    .tagline { font-size: .95rem; max-width: 46ch; }
+    .page { flex: 1; padding: 2.5rem 1rem; }
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      padding: 2rem;
+    }
+    h1 { margin: 0 0 .35rem; font-size: 1.6rem; line-height: 1.2; font-weight: 600; }
+    .intro { margin: 0 0 1.75rem; color: var(--muted); max-width: 60ch; }
+
+    .result {
+      display: flex;
+      align-items: baseline;
+      gap: .9rem;
+      margin: 0 0 1.75rem;
+      padding: 1rem 1.25rem;
+      border: 1.5px dashed var(--pen);
+      border-radius: 6px;
+    }
+    .result p { margin: 0; color: var(--muted); }
+    .score {
+      font-family: "Caveat", cursive;
+      font-size: 3.2rem;
+      line-height: 1;
+      color: var(--pen);
+      transform: rotate(-3deg);
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem; }
+    .field { display: flex; flex-direction: column; gap: .35rem; }
+    .field.wide { grid-column: 1 / -1; }
+    label { font-weight: 500; font-size: .95rem; }
+    .hint { font-weight: 400; color: var(--muted); }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: .65rem .75rem;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 4px;
+    }
+    select:focus-visible, input:focus-visible, button:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 1px;
+      border-color: var(--focus);
+    }
+
+    button {
+      grid-column: 1 / -1;
+      margin-top: .5rem;
+      padding: .85rem 1rem;
+      font: inherit;
+      font-weight: 600;
+      color: #fff;
+      background: var(--ink);
+      border: 0;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover { background: #26396a; }
+
+    @media (max-width: 560px) {
+      main { padding: 1.25rem; }
+      .grid { grid-template-columns: 1fr; }
+      .result { flex-direction: column; gap: .25rem; }
+    }
+  </style>
+</head>
 <body>
-    <div class="login">
-       <h1>Student Exam Performance Indicator</h1>
-   
-       <form action="{{ url_for('predict_datapoint')}}" method="post">
-        <h1>
-            <legend>Student Exam Performance Prediction</legend>
-        </h1>
-        <div class="mb-3">
-            <label class="form-label">Gender</label>
-            <select class="form-control" name="gender" placeholder="Enter you Gender" required>
-                <option class="placeholder" selected disabled value="">Select your Gender</option>
-                <option value="male">
-                    Male
-                </option>
-                <option value="female">
-                    Female
-                </option>
-            </select>
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Race or Ethnicity</label>
-            <select class="form-control" name="ethnicity" placeholder="Enter you ethnicity" required>
-                <option class="placeholder" selected disabled value="">Select Ethnicity</option>
-                <option value="group A">
-                    Group A
-                </option>
-                <option value="group B">
-                    Group B
-                </option>
-                <option value="group C">
-                    Group C
-                </option>
-                <option value="group D">
-                    Group D
-                </option>
-                <option value="group E">
-                    Group E
-                </option>
-            </select>
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Parental Level of Education</label>
-            <select class="form-control" name="parental_level_of_education"
-                placeholder="Enter you Parent Education" required>
-                <option class="placeholder" selected disabled value="">Select Parent Education</option>
-                <option value="associate's degree">
-                    associate's degree
-                </option>
-                <option value="bachelor's degree">
-                    bachelor's degree
-                </option>
-                <option value="high school">
-                    high school
-                </option>
-                <option value="master's degree">
-                    master's degree
-                </option>
-                <option value="some college">
-                    some college
-                </option>
-                <option value="some high school">
-                    some high school
-                </option>
-            </select>
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Lunch Type</label>
-            <select class="form-control" name="lunch" placeholder="Enter you Lunch" required>
-                <option class="placeholder" selected disabled value="">Select Lunch Type</option>
-                <option value="free/reduced">
-                    free/reduced
-                </option>
-                <option value="standard">
-                    standard
-                </option>
-            </select>
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Test preparation Course</label>
-            <select class="form-control" name="test_preparation_course" placeholder="Enter you Course"
-                required>
-                <option class="placeholder" selected disabled value="">Select Test_course</option>
-                <option value="none">
-                    None
-                </option>
-                <option value="completed">
-                    Completed
-                </option>
-            </select>
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Writing Score out of 100</label>
-            <input class="form-control" type="number" name="reading_score"
-                placeholder="Enter your Reading score" min='0' max='100' />
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Reading Score out of 100</label>
-            <input class="form-control" type="number" name="writing_score"
-                placeholder="Enter your Reading Score" min='0' max='100' />
-        </div>
-        <div class="mb-3">
-            <input class="btn btn-primary" type="submit" value="Predict your Maths Score" required />
-        </div>
+  <header class="site-header">
+    <div class="bar">
+      <span class="brand">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="#fff"/>
+          <rect x="6" y="18" width="5" height="8" rx="1" fill="#1b2a49"/>
+          <rect x="13.5" y="12" width="5" height="14" rx="1" fill="#1b2a49"/>
+          <rect x="21" y="6" width="5" height="20" rx="1" fill="#d62f3a"/>
+        </svg>
+        Exam Score Predictor
+      </span>
+      <span class="tagline">Estimate a student's maths score from their background and other results</span>
+    </div>
+  </header>
+
+  <div class="page">
+  <main>
+    <h1>Predict a student's maths score</h1>
+    <p class="intro">Enter the student's background and their reading and writing scores. The model estimates the maths score.</p>
+
+    {% if results is defined and results is not none %}
+    <div class="result" role="status">
+      <p>Predicted maths score</p>
+      <span class="score">{{ results }}</span>
+    </div>
+    {% endif %}
+
+    <form action="{{ url_for('predict_datapoint') }}" method="post" class="grid">
+      <div class="field">
+        <label for="gender">Gender</label>
+        <select id="gender" name="gender" required>
+          <option selected disabled value="">Select gender</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="ethnicity">Race or ethnicity</label>
+        <select id="ethnicity" name="ethnicity" required>
+          <option selected disabled value="">Select group</option>
+          <option value="group A">Group A</option>
+          <option value="group B">Group B</option>
+          <option value="group C">Group C</option>
+          <option value="group D">Group D</option>
+          <option value="group E">Group E</option>
+        </select>
+      </div>
+
+      <div class="field wide">
+        <label for="parental_level_of_education">Parental level of education</label>
+        <select id="parental_level_of_education" name="parental_level_of_education" required>
+          <option selected disabled value="">Select education level</option>
+          <option value="some high school">Some high school</option>
+          <option value="high school">High school</option>
+          <option value="some college">Some college</option>
+          <option value="associate's degree">Associate's degree</option>
+          <option value="bachelor's degree">Bachelor's degree</option>
+          <option value="master's degree">Master's degree</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="lunch">Lunch type</label>
+        <select id="lunch" name="lunch" required>
+          <option selected disabled value="">Select lunch type</option>
+          <option value="free/reduced">Free/reduced</option>
+          <option value="standard">Standard</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="test_preparation_course">Test preparation course</label>
+        <select id="test_preparation_course" name="test_preparation_course" required>
+          <option selected disabled value="">Select status</option>
+          <option value="none">None</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="reading_score">Reading score <span class="hint">(0–100)</span></label>
+        <input id="reading_score" type="number" name="reading_score" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 72" required>
+      </div>
+
+      <div class="field">
+        <label for="writing_score">Writing score <span class="hint">(0–100)</span></label>
+        <input id="writing_score" type="number" name="writing_score" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 70" required>
+      </div>
+
+      <button type="submit">Predict maths score</button>
     </form>
-    <h2>
-       THE  prediction is {{results}}
-    </h2>
-   <body>
+  </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="bar">
+      <div>
+        <strong>About these predictions</strong>
+        <p>Scores are statistical estimates from a machine learning model. They are not actual results and shouldn't be used to make decisions about a student.</p>
+      </div>
+      <span class="copy">&copy; 2026 Exam Score Predictor</span>
+    </div>
+  </footer>
+</body>
 </html>
