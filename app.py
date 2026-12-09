@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template
+from flask import Flask, request, render_template,redirect, url_for, session
 import numpy as np
 import pandas as pd
 
@@ -15,11 +15,11 @@ def index():
     return render_template('index.html')
 
 
-@app.route('/predictdata', methods=['GET','POST'])
+@app.route('/predictdata', methods=['POST', 'GET'])
 
 def predict_datapoint():
     if request.method == 'GET':
-        return render_template('home.html')
+        return render_template('home.html', results=session.pop('result', None))
     else:
         data = CustomData(
             gender = request.form.get('gender'),
